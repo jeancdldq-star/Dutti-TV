@@ -5,7 +5,7 @@
 # Dutti TV
 
 > Versión propia de [Bambi](https://github.com/grodri99/bambi) (de grodri99, GPL-3.0), adaptada para Fire TV.
-> Antes se llamaba Massimo Fire. Se instala como `com.duttitv.tv` y se actualiza desde este repositorio. Novedades en [CHANGELOG.md](CHANGELOG.md).
+> Se instala como `com.duttitv.tv` y se actualiza desde este repositorio. Novedades en [CHANGELOG.md](CHANGELOG.md).
 >
 > **Instalar en Fire TV con Downloader:** escribe el código **`9655124`** en Downloader. Es lo mismo que la dirección
 > `https://github.com/jeancdldq-star/Dutti-TV/releases/latest/download/DuttiTV.apk`
