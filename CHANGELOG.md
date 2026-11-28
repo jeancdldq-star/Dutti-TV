@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.3] - Dutti TV
+
+- **Trakt en la versión publicada:** ya se puede enlazar Trakt en cada perfil (Administrar perfiles → el perfil →
+  «Conectar con Trakt», con el código de trakt.tv/activate) para sincronizar «Seguir viendo», vistos y «Mi lista»
+  entre teles. Antes la versión publicada salía con Trakt «no
+  configurado».
+
 ## [1.1.2] - Dutti TV
 
 - **Logo nuevo:** el gatito deja paso a un logo propio, «D-TV» en rojo sobre negro. Es el icono de la app y el

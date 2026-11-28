@@ -23,7 +23,11 @@ En **Settings → Secrets and variables → Actions**:
 - `RELEASE_KEY_ALIAS`: alias de la clave.
 - `RELEASE_KEY_PASSWORD`: contraseña de la clave.
 - Variable `TRAKT_CLIENT_ID`: Client ID de la aplicación Trakt.
-- Variable `TRAKT_REDIRECT_URI`: Redirect URI registrada en Trakt.
+- Secreto `TRAKT_CLIENT_SECRET`: Client Secret de esa aplicación. Sin él no se puede iniciar sesión con el código de
+  trakt.tv/activate. Va dentro del APK publicado (como en cualquier app de Trakt de código abierto): si alguien lo
+  usara mal, se crea otra aplicación en Trakt y se cambian los dos valores.
+- Variable `TRAKT_REDIRECT_URI` (opcional): Redirect URI registrada en Trakt. Si no está se usa
+  `urn:ietf:wg:oauth:2.0:oob`, que es la que hay que poner al crear la aplicación en Trakt.
 
 El build usa `seedKeys=false`: no incorpora claves personales de TMDB, Real-Debrid o SubDL.
 
