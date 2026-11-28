@@ -1,143 +1,118 @@
 #!/usr/bin/env python3
 """
-Genera las imágenes con el nombre de la app (Dutti TV) a partir de la letra de la app (Bebas Neue).
+Genera las imágenes de la marca Dutti TV a partir de la letra de la app (Bebas Neue).
 
     python3 tools/make_brand_images.py
 
-Escribe:
-  - core/ui/src/main/res/drawable-nodpi/brand_wordmark.png   palabra de la barra superior, bienvenida y perfiles
-  - core/ui/src/main/res/drawable-nodpi/intro_letter_N.png    una imagen por letra para la animación de entrada
-  - app/src/main/res/drawable-*/banner.png                    banner del menú de apps de la tele (borra el texto
-                                                              antiguo del dibujo y escribe el nombre nuevo)
-y muestra los rectángulos de las letras para LetterBoxes en IntroScreen.kt.
+Logo: «D-TV» en rojo sobre negro, letra alta y estrecha, con los extremos algo más altos que el centro (la base hace
+una sonrisa). Escribe:
+  - app/src/main/res/drawable-*/ic_launcher.png            icono de la app (cuadrado negro redondeado con D-TV)
+  - app/src/main/res/drawable-*/banner.png                 banner del menú de apps de la tele (DUTTI TV en rojo)
+  - core/ui/src/main/res/drawable-nodpi/brand_logo.png     cuadrado D-TV de la barra superior, bienvenida y perfiles
+  - core/ui/src/main/res/drawable-nodpi/brand_wordmark.png palabra DUTTI TV en rojo, al lado del cuadrado
+  - core/ui/src/main/res/drawable-nodpi/intro_logo.png     D-TV grande para la entrada (fondo transparente)
+  - feature/settings/src/main/assets/phone_config_logo.png logo de la página de configuración desde el móvil
 Necesita Pillow (pip3 install pillow).
 """
 from pathlib import Path
 
-from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
 FONT = ROOT / "core/ui/src/main/res/font/bebas_neue.ttf"
 NODPI = ROOT / "core/ui/src/main/res/drawable-nodpi"
-WORD = "DUTTI TV"
 
-LIGHT_TOP = (246, 246, 246)
-LIGHT_BOTTOM = (214, 214, 216)
-EDGE = (70, 6, 6)  # relieve rojo muy oscuro, como el de las letras del logo original
+MARK = "D-TV"
+NAME = "DUTTI TV"
+RED_TOP = (240, 20, 30)
+RED_BOTTOM = (176, 6, 16)
+BLACK = (10, 10, 12)
+LAUNCHER = {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}
+BANNER = {"xhdpi": (320, 180), "xxhdpi": (480, 270), "xxxhdpi": (640, 360)}
 
 
-def font_for_cap_height(cap_height: int) -> ImageFont.FreeTypeFont:
-    """Tamaño de letra cuya mayúscula mide [cap_height] píxeles."""
-    size = cap_height
+def font_for_cap_height(cap: int) -> ImageFont.FreeTypeFont:
+    """Tamaño de letra cuya mayúscula mide [cap] píxeles."""
+    size = cap
     for _ in range(6):
         font = ImageFont.truetype(str(FONT), size)
         top, bottom = font.getbbox("H")[1], font.getbbox("H")[3]
-        size = round(size * cap_height / (bottom - top))
+        size = round(size * cap / (bottom - top))
     return ImageFont.truetype(str(FONT), size)
 
 
-def glyph_mask(text: str, font: ImageFont.FreeTypeFont, pad: int) -> Image.Image:
-    left, top, right, bottom = font.getbbox(text)
-    mask = Image.new("L", (right - left + 2 * pad, bottom - top + 2 * pad), 0)
-    ImageDraw.Draw(mask).text((pad - left, pad - top), text, font=font, fill=255)
-    return mask
-
-
-def vertical_gradient(size, top, bottom) -> Image.Image:
-    w, h = size
-    grad = Image.new("RGB", (1, h))
+def red_mark(text: str, cap: int, curve: float = 0.10, tracking: float = 0.06, shadow: bool = True) -> Image.Image:
+    """Letras rojas con degradado; cada columna se alarga hacia abajo según su distancia al centro."""
+    font = font_for_cap_height(cap)
+    cap_top = font.getbbox("H")[1]
+    widths = [cap * 0.18 if ch == " " else font.getbbox(ch)[2] - font.getbbox(ch)[0] for ch in text]
+    gap = round(cap * tracking)
+    pad = max(4, cap // 20)
+    w = int(sum(widths) + gap * (len(text) - 1) + 2 * pad)
+    mask = Image.new("L", (w, cap + 2 * pad), 0)
+    draw = ImageDraw.Draw(mask)
+    x = pad
+    for ch, cw in zip(text, widths):
+        if ch != " ":
+            draw.text((x - font.getbbox(ch)[0], pad - cap_top), ch, font=font, fill=255)
+        x += cw + gap
+    h = int(mask.height * (1 + curve)) + 1
+    warped = Image.new("L", (w, h), 0)
+    for cx in range(w):
+        k = abs(cx - w / 2) / (w / 2)
+        column = mask.crop((cx, 0, cx + 1, mask.height))
+        warped.paste(column.resize((1, round(mask.height * (1 + curve * k * k))), Image.BICUBIC), (cx, 0))
+    gradient = Image.new("RGB", (1, h))
     for y in range(h):
-        f = y / max(1, h - 1)
-        grad.putpixel((0, y), tuple(round(top[i] + (bottom[i] - top[i]) * f) for i in range(3)))
-    return grad.resize((w, h))
-
-
-def embossed(text: str, cap_height: int) -> Image.Image:
-    """Letras claras con relieve oscuro abajo a la derecha (estilo del logo original)."""
-    depth = max(2, cap_height // 40)
-    pad = depth + 2
-    mask = glyph_mask(text, font_for_cap_height(cap_height), pad)
-    out = Image.new("RGBA", mask.size, (0, 0, 0, 0))
-    edge = Image.new("L", mask.size, 0)
-    for k in range(1, depth + 1):
-        edge = ImageChops.lighter(edge, ImageChops.offset(mask, k, k // 2))
-    out.paste(Image.new("RGBA", mask.size, EDGE + (255,)), (0, 0), edge)
-    face = vertical_gradient(mask.size, LIGHT_TOP, LIGHT_BOTTOM).convert("RGBA")
-    out.paste(face, (0, 0), mask)
+        f = y / (h - 1)
+        gradient.putpixel((0, y), tuple(round(RED_TOP[i] + (RED_BOTTOM[i] - RED_TOP[i]) * f) for i in range(3)))
+    out = Image.new("RGBA", (w + 2 * pad, h + 2 * pad), (0, 0, 0, 0))
+    if shadow:
+        dark = Image.new("RGBA", out.size, (0, 0, 0, 0))
+        dark.paste(Image.new("RGBA", (w, h), (0, 0, 0, 200)), (pad, pad + max(1, cap // 60)), warped)
+        out = Image.alpha_composite(out, dark.filter(ImageFilter.GaussianBlur(max(1, cap / 30))))
+    out.paste(gradient.resize((w, h)).convert("RGBA"), (pad, pad), warped)
     return out.crop(out.getbbox())
 
 
-def write_wordmark():
-    image = embossed(WORD, 112)
-    canvas = Image.new("RGBA", (image.width + 4, 120), (0, 0, 0, 0))
-    canvas.paste(image, (2, (120 - image.height) // 2), image)
-    canvas.save(NODPI / "brand_wordmark.png", optimize=True)
-    print("brand_wordmark.png", canvas.size)
+def fit(image: Image.Image, max_w: float, max_h: float) -> Image.Image:
+    scale = min(max_w / image.width, max_h / image.height)
+    return image.resize((max(1, round(image.width * scale)), max(1, round(image.height * scale))), Image.LANCZOS)
 
 
-def write_intro_letters():
-    # Unidades del logo original (1254 × 1254). Las letras de BAMBI medían ~255 de alto y ocupaban x 320–944
-    # sobre el suelo y = 1095; aquí son algo más pequeñas porque DUTTI TV tiene más letras.
-    cap = 214
-    baseline = 1095
-    gap = 22
-    space = 62
-    letters = [(i, ch) for i, ch in enumerate(WORD) if ch != " "]
-    images = [embossed(ch, cap) for _, ch in letters]
-    total = sum(im.width for im in images) + gap * (len(images) - 1) + (space - gap) * WORD.count(" ")
-    x = 632 - total / 2
-    boxes = []
-    for n, ((index, ch), image) in enumerate(zip(letters, images), start=1):
-        if index > 0 and WORD[index - 1] == " ":
-            x += space - gap
-        image.save(NODPI / f"intro_letter_{n}.png", optimize=True)
-        boxes.append((round(x), baseline - image.height, round(x) + image.width, baseline))
-        x += image.width + gap
-    print("LetterBoxes:")
-    for box in boxes:
-        print("    Rect(%sf, %sf, %sf, %sf)," % box)
+def tile(size: int) -> Image.Image:
+    """Cuadrado negro de esquinas redondeadas con D-TV (se dibuja grande y se reduce para que quede nítido)."""
+    big = max(size, 512)
+    out = Image.new("RGBA", (big, big), (0, 0, 0, 0))
+    mask = Image.new("L", (big, big), 0)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, big - 1, big - 1), big // 6, fill=255)
+    out.paste(Image.new("RGBA", (big, big), BLACK + (255,)), (0, 0), mask)
+    logo = fit(red_mark(MARK, big), big * 0.78, big * 0.62)
+    out.alpha_composite(logo, ((big - logo.width) // 2, (big - logo.height) // 2))
+    return out if big == size else out.resize((size, size), Image.LANCZOS)
 
 
-def write_banners():
-    for density in ("xhdpi", "xxhdpi", "xxxhdpi"):
-        path = ROOT / f"app/src/main/res/drawable-{density}/banner.png"
-        banner = Image.open(path).convert("RGB")
-        w, h = banner.size
-        # El texto antiguo es la zona clara de la derecha (el gato está a la izquierda de 0.62 del ancho).
-        x0 = int(w * 0.62)
-        px = banner.load()
-        light = [(x, y) for x in range(x0, w) for y in range(h) if min(px[x, y]) > 150]
-        if light:
-            left = min(p[0] for p in light) - 4
-            right = max(p[0] for p in light) + 4
-            top = min(p[1] for p in light) - 6
-            bottom = max(p[1] for p in light) + 8
-            # Rellena columna a columna mezclando el rojo de encima y de debajo: el degradado del fondo sigue liso.
-            for x in range(left, min(w, right + 1)):
-                above, below = px[x, max(0, top - 1)], px[x, min(h - 1, bottom + 1)]
-                for y in range(top, bottom + 1):
-                    f = (y - top) / max(1, bottom - top)
-                    px[x, y] = tuple(round(above[i] + (below[i] - above[i]) * f) for i in range(3))
-            region = banner.crop((left - 8, top - 8, right + 8, bottom + 8)).filter(ImageFilter.GaussianBlur(3))
-            banner.paste(region.crop((8, 8, region.width - 8, region.height - 8)), (left, top))
-        title = embossed("DUTTI", round(h * 0.23))
-        subtitle = embossed("TV", round(h * 0.13))
-        block_h = title.height + round(h * 0.035) + subtitle.height
-        cx = round(w * 0.79)
-        y = (h - block_h) // 2
-        out = banner.convert("RGBA")
-        shadow = Image.new("RGBA", out.size, (0, 0, 0, 0))
-        for image, top_y in ((title, y), (subtitle, y + title.height + round(h * 0.035))):
-            pos = (cx - image.width // 2, top_y)
-            shadow.paste(Image.new("RGBA", image.size, (0, 0, 0, 120)), (pos[0] + 2, pos[1] + 3), image)
-        out = Image.alpha_composite(out, shadow.filter(ImageFilter.GaussianBlur(max(1, h // 120))))
-        for image, top_y in ((title, y), (subtitle, y + title.height + round(h * 0.035))):
-            out.paste(image, (cx - image.width // 2, top_y), image)
-        out.convert("RGB").save(path, optimize=True)
-        print(path.relative_to(ROOT), out.size)
+def save(image: Image.Image, path: Path):
+    image.save(path, optimize=True)
+    print(path.relative_to(ROOT), image.size)
+
+
+def main():
+    for density, px in LAUNCHER.items():
+        save(tile(px), ROOT / f"app/src/main/res/drawable-{density}/ic_launcher.png")
+    for density, (w, h) in BANNER.items():
+        banner = Image.new("RGBA", (w, h), BLACK + (255,))
+        name = fit(red_mark(NAME, h), w * 0.80, h * 0.46)
+        banner.alpha_composite(name, ((w - name.width) // 2, (h - name.height) // 2))
+        save(banner.convert("RGB"), ROOT / f"app/src/main/res/drawable-{density}/banner.png")
+    save(tile(256), NODPI / "brand_logo.png")
+    wordmark = fit(red_mark(NAME, 240), 10_000, 116)
+    canvas = Image.new("RGBA", (wordmark.width + 4, 120), (0, 0, 0, 0))
+    canvas.alpha_composite(wordmark, (2, (120 - wordmark.height) // 2))
+    save(canvas, NODPI / "brand_wordmark.png")
+    save(fit(red_mark(MARK, 900), 1_400, 900), NODPI / "intro_logo.png")
+    save(tile(192), ROOT / "feature/settings/src/main/assets/phone_config_logo.png")
 
 
 if __name__ == "__main__":
-    write_wordmark()
-    write_intro_letters()
-    write_banners()
+    main()

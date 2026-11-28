@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.2] - Dutti TV
+
+- **Logo nuevo:** el gatito deja paso a un logo propio, «D-TV» en rojo sobre negro. Es el icono de la app y el
+  cuadrado de arriba a la izquierda; al lado, y en el banner del menú de apps, va DUTTI TV en el mismo rojo.
+- **Entrada nueva:** al abrir la app, el logo D-TV llega de golpe sobre negro con un destello rojo y después la pantalla
+  pasa a la app como un fotograma de película. Es más corta que la del gatito (mínimo 1,6 s en vez de 2,6 s); si el
+  Inicio tarda en cargar, espera igual que antes. Los iconos de perfil del gatito siguen disponibles.
+
 ## [1.1.1] - Dutti TV
 
 - **Nuevo nombre: Dutti TV.** La app pasa a llamarse Dutti TV, se instala como `com.duttitv.tv` y se actualiza desde
