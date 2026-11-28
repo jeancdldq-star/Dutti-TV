@@ -169,7 +169,7 @@ class UpdateRepositoryImpl @Inject constructor(
     private fun download(update: AppUpdate): File {
         val dir = File(context.cacheDir, "updates").apply { mkdirs() }
         dir.listFiles()?.forEach { it.delete() } // APK de actualizaciones anteriores
-        val file = File(dir, "Bambi-${update.version}.apk")
+        val file = File(dir, "MassimoFire-${update.version}.apk")
         _state.value = UpdateState.Downloading(update, 0f)
         val request = Request.Builder().url(update.apkUrl).header("User-Agent", "Bambi/${version.name}").build()
         client.newCall(request).execute().use { response ->
@@ -258,7 +258,7 @@ class UpdateRepositoryImpl @Inject constructor(
         private const val TAG = "Update"
         private const val KEY_LAST_CHECK = "last_check"
         private const val AUTO_CHECK_INTERVAL_MS = 6 * 3_600_000L
-        const val APK_NAME = "Bambi.apk"
+        const val APK_NAME = "MassimoFire.apk"
 
         /** "1.0.10" > "1.0.9"; ignora sufijos ("-pruebas"). */
         fun isNewer(candidate: String, current: String): Boolean {

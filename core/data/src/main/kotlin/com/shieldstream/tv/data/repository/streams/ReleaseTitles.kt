@@ -28,6 +28,7 @@ internal class ReleaseTitles(private val tmdb: TmdbApi, private val key: () -> S
     private val showTitles = ConcurrentHashMap<String, List<String>>()
     private val animeSeasons = ConcurrentHashMap<String, Map<Int, Int>>()
     private val seasonStarts = ConcurrentHashMap<String, Int>()
+    private val tvSeasonCounts = ConcurrentHashMap<String, Map<Int, Int>>()
 
     /** Nombre para buscar en los buscadores de torrents (el inglés de TMDB o el original; si falla, el de la app). */
     suspend fun releaseTitle(item: CatalogItem): String = lock.withLock {
@@ -42,8 +43,10 @@ internal class ReleaseTitles(private val tmdb: TmdbApi, private val key: () -> S
                             .filter { it.iso_639_1 == "es" || it.iso_639_1 == "en" }
                             .forEach { t -> t.data?.name?.let(::add) }
                     }.filter { it.isNotBlank() }.distinct()
+                    val counts = d.seasons.filter { it.season_number > 0 }.associate { it.season_number to it.episode_count }
+                    if (counts.isNotEmpty()) tvSeasonCounts[item.key] = counts
                     if (d.original_language == "ja" && d.genres.any { it.id == 16 }) {
-                        animeSeasons[item.key] = d.seasons.filter { it.season_number > 0 }.associate { it.season_number to it.episode_count }
+                        animeSeasons[item.key] = counts
                     }
                 }.let { englishTitle(it.translations) ?: it.original_name }
             } else {
@@ -64,6 +67,12 @@ internal class ReleaseTitles(private val tmdb: TmdbApi, private val key: () -> S
     suspend fun showTitlesFor(item: CatalogItem): List<String> {
         releaseTitle(item) // rellena showTitles (una petición por título, en caché)
         return showTitles[item.key].orEmpty().ifEmpty { listOf(item.title) }
+    }
+
+    /** Capítulos por temporada en TMDB (sin especiales), para traducir a la numeración de IMDb. */
+    suspend fun seasonCounts(item: CatalogItem): Map<Int, Int>? {
+        releaseTitle(item) // rellena tvSeasonCounts (misma petición, en caché)
+        return tvSeasonCounts[item.key]
     }
 
     /** Anime japonés según TMDB (se sabe tras [releaseTitle]). */

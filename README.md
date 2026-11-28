@@ -2,7 +2,10 @@
 
 <img src="docs/bambi_original.jpg" alt="Bambi" width="220" />
 
-# Bambi
+# Massimo Fire
+
+> Versión propia de [Bambi](https://github.com/grodri99/bambi) (de grodri99, GPL-3.0), adaptada para Fire TV.
+> Se instala como `com.massimofire.tv` y se actualiza desde este repositorio. Novedades en [CHANGELOG.md](CHANGELOG.md).
 
 **Tu propio Netflix para Android TV.**
 Catálogo de TMDB, fuentes de Torrentio y compañía, reproducción a máxima calidad a través de Real-Debrid
@@ -343,8 +346,8 @@ Necesitas **JDK 17** y el **Android SDK** (API 37; Gradle 9 y AGP 9). El decodif
    ```bash
    adb install -r app/build/outputs/apk/release/app-release.apk
    adb shell am broadcast -a androidx.profileinstaller.action.INSTALL_PROFILE \
-       com.shieldstream.tv/androidx.profileinstaller.ProfileInstallReceiver
-   adb shell cmd package compile -m speed-profile -f com.shieldstream.tv
+       com.massimofire.tv/androidx.profileinstaller.ProfileInstallReceiver
+   adb shell cmd package compile -m speed-profile -f com.massimofire.tv
    ```
 
 ---
