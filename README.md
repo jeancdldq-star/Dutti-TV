@@ -1,14 +1,14 @@
 <div align="center">
 
-<img src="docs/bambi_original.jpg" alt="Bambi" width="220" />
+<img src="app/src/main/res/drawable-xxxhdpi/banner.png" alt="Dutti TV" width="320" />
 
-# Massimo Fire
+# Dutti TV
 
 > Versión propia de [Bambi](https://github.com/grodri99/bambi) (de grodri99, GPL-3.0), adaptada para Fire TV.
-> Se instala como `com.massimofire.tv` y se actualiza desde este repositorio. Novedades en [CHANGELOG.md](CHANGELOG.md).
+> Antes se llamaba Massimo Fire. Se instala como `com.duttitv.tv` y se actualiza desde este repositorio. Novedades en [CHANGELOG.md](CHANGELOG.md).
 >
 > **Instalar en Fire TV con Downloader:** escribe esta dirección en Downloader:
-> `https://github.com/jeancdldq-star/Massimo-Fire/releases/latest/download/MassimoFire.apk`
+> `https://github.com/jeancdldq-star/Dutti-TV/releases/latest/download/DuttiTV.apk`
 > (siempre baja la última versión). Después, la propia app avisa de las versiones nuevas.
 
 **Tu propio Netflix para Android TV.**
@@ -22,7 +22,7 @@ y una interfaz pensada para el mando: perfiles, "Seguir viendo" sincronizado con
 ![Version](https://img.shields.io/badge/versi%C3%B3n-1.0.7-E50914)
 ![Licencia](https://img.shields.io/badge/licencia-GPL--3.0-blue)
 
-<img src="docs/screenshots/02-inicio.jpg" alt="Inicio de Bambi" width="900" />
+<img src="docs/screenshots/02-inicio.jpg" alt="Inicio de Bambi, la app original" width="900" />
 
 </div>
 
@@ -146,7 +146,7 @@ aparece un código (y un QR), lo escribes en el móvil y listo.
   Policiacas…). En Ajustes eliges qué categorías se ven.
 - **Mi lista**: guarda películas y series desde su ficha; tiene su propia pestaña (con filtro Todo / Series /
   Películas) y una fila en el Inicio.
-- **Tema por perfil**: cada perfil elige el acento de la app (Bambi, Océano, Bosque, Oro, Violeta o Rosa);
+- **Tema por perfil**: cada perfil elige el acento de la app (Fuego, Océano, Bosque, Oro, Violeta o Rosa);
   se aplica al progreso, focos, reproductor y fichas.
 - **Peticiones familiares**: cada perfil puede pedir un título con el botón Pedir; el administrador (primer
   perfil) las aprueba o descarta desde Ajustes y el título entra en Mi lista del solicitante.
@@ -187,7 +187,7 @@ aparece un código (y un QR), lo escribes en el móvil y listo.
 - Varios buscadores **a la vez**, cada uno en su sección:
   - **Torrentio**, el de siempre en Stremio;
   - **Peerflix**, con mucho contenido en castellano (DonTorrent, MejorTorrent, Wolfmax4k…);
-  - **The Pirate Bay**, que agrupa los buscadores propios de Bambi: The Pirate Bay, Knaben (1337x, Nyaa…), Nyaa (anime) y Comet;
+  - **The Pirate Bay**, que agrupa los buscadores propios de Dutti TV: The Pirate Bay, Knaben (1337x, Nyaa…), Nyaa (anime) y Comet;
   - **AIOStreams** o cualquier otro addon de Stremio, pegando la URL de su manifiesto.
 - **Resultados progresivos**: cada sección aparece en cuanto responde su buscador ("Buscando…" en las demás).
 - Ordenadas por **calidad y tamaño**, con idioma, *seeds* y el nombre de la release.
@@ -260,19 +260,19 @@ y, sin escribir nada, **lo más visto hoy**.
 
 ## Instalación
 
-1. Descarga **`Bambi.apk`** de la última versión en [**Releases**](../../releases). Este enlace apunta siempre a
-   la última: `https://github.com/grodri99/bambi/releases/latest/download/Bambi.apk`
+1. Descarga **`DuttiTV.apk`** de la última versión en [**Releases**](../../releases). Este enlace apunta siempre a
+   la última: `https://github.com/jeancdldq-star/Dutti-TV/releases/latest/download/DuttiTV.apk`
 2. Instálalo en la Shield, o en cualquier Android TV con Android 5.0 o superior:
-   - con **adb**: `adb connect IP_DE_LA_TELE` y luego `adb install Bambi.apk`;
+   - con **adb**: `adb connect IP_DE_LA_TELE` y luego `adb install DuttiTV.apk`;
    - o con una app tipo *Downloader* / *Send Files to TV*.
 3. Ábrelo: la **guía de configuración** te lleva paso a paso.
 
 ### Actualizaciones
 
-Desde la **1.0.6**, Bambi mira en GitHub si hay una versión nueva (al abrirla, como mucho cada 6 h, o a mano en
+Dutti TV mira en GitHub si hay una versión nueva (al abrirla, como mucho cada 6 h, o a mano en
 Ajustes → "Buscar actualizaciones"). Si la hay, avisa con las novedades y se descarga e instala desde el propio
 aviso, sin perder perfiles ni progreso. La primera vez Android pide permitir "Instalar apps desconocidas" para
-Bambi: el aviso lleva a esa pantalla.
+Dutti TV: el aviso lleva a esa pantalla.
 
 > Recomendado: una **NVIDIA Shield TV** (2019 o Pro). Es donde se ha probado todo, incluido Dolby Vision.
 
@@ -332,7 +332,7 @@ Necesitas **JDK 17** y el **Android SDK** (API 37; Gradle 9 y AGP 9). El decodif
    # seedKeys=true
 
    # Firma de la release (si no, usa la clave de depuración)
-   releaseStoreFile=keystore/bambi.keystore
+   releaseStoreFile=keystore/release.keystore
    releaseStorePassword=...
    releaseKeyAlias=...
    releaseKeyPassword=...
@@ -341,8 +341,8 @@ Necesitas **JDK 17** y el **Android SDK** (API 37; Gradle 9 y AGP 9). El decodif
 2. Compila:
 
    ```bash
-   ./gradlew assembleDebug     # "Bambi (pruebas)": se instala al lado de la normal, con sus propios datos
-   ./gradlew assembleRelease   # "Bambi"
+   ./gradlew assembleDebug     # "Dutti TV (pruebas)": se instala al lado de la normal, con sus propios datos
+   ./gradlew assembleRelease   # "Dutti TV"
    ```
 
 3. Instala y, para que vaya fluida desde el primer momento, precompila con el perfil de arranque:
@@ -350,8 +350,8 @@ Necesitas **JDK 17** y el **Android SDK** (API 37; Gradle 9 y AGP 9). El decodif
    ```bash
    adb install -r app/build/outputs/apk/release/app-release.apk
    adb shell am broadcast -a androidx.profileinstaller.action.INSTALL_PROFILE \
-       com.massimofire.tv/androidx.profileinstaller.ProfileInstallReceiver
-   adb shell cmd package compile -m speed-profile -f com.massimofire.tv
+       com.duttitv.tv/androidx.profileinstaller.ProfileInstallReceiver
+   adb shell cmd package compile -m speed-profile -f com.duttitv.tv
    ```
 
 ---
@@ -410,7 +410,7 @@ flowchart LR
 
 ## Licencia
 
-Bambi es **software libre**: puedes usarlo, estudiarlo, modificarlo y compartirlo bajo los términos de la
+Dutti TV, como Bambi en el que se basa, es **software libre**: puedes usarlo, estudiarlo, modificarlo y compartirlo bajo los términos de la
 **GNU General Public License v3.0** ([LICENSE](LICENSE)). Si distribuyes una versión modificada, tiene que seguir
 siendo GPL-3.0 y con su código disponible. Las partes de terceros conservan su licencia (el lector de MKV basado en
 Media3 es Apache 2.0, compatible con la GPL-3.0).
@@ -419,7 +419,7 @@ Media3 es Apache 2.0, compatible con la GPL-3.0).
 
 ## Aviso legal
 
-Bambi **no aloja, no sube y no distribuye contenido**. Es un cliente que consulta servicios de terceros que
+Dutti TV **no aloja, no sube y no distribuye contenido**. Es un cliente que consulta servicios de terceros que
 configura cada usuario con sus propias cuentas y claves. Eres responsable de cumplir las leyes de tu país y las
-condiciones de los servicios que uses. Bambi no tiene relación con TMDB, Trakt, Real-Debrid ni ninguno de los
-servicios mencionados, y el nombre "Bambi" no tiene relación con ninguna marca registrada.
+condiciones de los servicios que uses. Dutti TV no tiene relación con TMDB, Trakt, Real-Debrid ni ninguno de los
+servicios mencionados, ni con ninguna marca o empresa.

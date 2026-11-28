@@ -390,17 +390,21 @@ fun PlayerScreen(
             .focusable(),
     ) {
         player?.let { exoPlayer ->
-            val displayModeRequest = remember(exoPlayer, viewModel.earlyFrameRate) {
+            // One switcher per player: the early probe and in-playback detection share it and it restores once.
+            val windowModeSwitcher = remember(exoPlayer) {
+                context.findActivity()?.let { activity -> WindowDisplayModeSwitcher(activity) }
+            }
+            DisposableEffect(windowModeSwitcher) {
+                onDispose { windowModeSwitcher?.restore() }
+            }
+            val displayModeRequest = remember(windowModeSwitcher, viewModel.earlyFrameRate) {
                 viewModel.earlyFrameRate?.let { rate ->
-                    context.findActivity()?.let { activity -> EarlyDisplayModeRequest(activity, rate) }
+                    windowModeSwitcher?.let { switcher -> EarlyDisplayModeRequest(switcher, rate) }
                 }
             }
             LaunchedEffect(displayModeRequest, exoPlayer) {
                 displayModeRequest?.applyAndWait()
                 viewModel.onEarlyDisplayModeReady(exoPlayer)
-            }
-            DisposableEffect(displayModeRequest) {
-                onDispose { displayModeRequest?.restore() }
             }
             val playerView = remember(exoPlayer) {
                 PlayerView(context).apply {
@@ -415,6 +419,7 @@ fun PlayerScreen(
                     player = exoPlayer,
                     enabled = viewModel.matchContentFrameRate,
                     initialFrameRate = viewModel.earlyFrameRate,
+                    windowModeSwitcher = windowModeSwitcher,
                 )
                 matcher.attach()
                 onDispose { matcher.detach() }

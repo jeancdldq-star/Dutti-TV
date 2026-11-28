@@ -77,7 +77,7 @@ import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.math.sqrt
 
-private val BambiRed = Color(0xFFE50914)
+private val BrandRed = Color(0xFFE50914)
 private val Emphasized = CubicBezierEasing(0.2f, 0f, 0f, 1f)
 private val Accelerate = CubicBezierEasing(0.55f, 0f, 1f, 0.45f)
 
@@ -102,12 +102,15 @@ private val FurInk = Color(0xFF111111)
 private val StripBase = Color(0xFF151518)
 private val StripHole = Color(0xFFD9DDE2)
 private val Ground = Offset(640f, 765f)
+// Letras de DUTTI TV (tools/make_brand_images.py las genera y calcula estas cajas).
 private val LetterBoxes = listOf(
-    Rect(320f, 838f, 428f, 1099f),
-    Rect(452f, 840f, 572f, 1090f),
-    Rect(599f, 840f, 738f, 1089f),
-    Rect(770f, 840f, 874f, 1095f),
-    Rect(902f, 840f, 944f, 1101f),
+    Rect(197f, 879f, 304f, 1095f),
+    Rect(326f, 875f, 432f, 1095f),
+    Rect(454f, 879f, 564f, 1095f),
+    Rect(586f, 879f, 696f, 1095f),
+    Rect(718f, 879f, 758f, 1095f),
+    Rect(820f, 879f, 930f, 1095f),
+    Rect(952f, 879f, 1067f, 1095f),
 )
 private val PopBoxes = listOf(
     Rect(242f, 620f, 324f, 707f),
@@ -124,13 +127,13 @@ private val CompositionCenter = Offset(628f, 670f)
 private const val COMPOSITION_HEIGHT = 865f
 
 /**
- * Entrada de Bambi al abrir la app (solo en frío). Mientras se ve, [onStartPreload] prepara el Inicio y sus carátulas.
+ * Entrada de Dutti TV al abrir la app (solo en frío). Mientras se ve, [onStartPreload] prepara el Inicio y sus carátulas.
  *
  * 1. Sobre el rojo del logo crece una sombra en el suelo y el gatito cae de espaldas desde arriba: se aplasta,
  *    rebota y da un latigazo con la cola.
  * 2. Del golpe saltan las palomitas, el gato se balancea jugando con la bobina y lanza la cinta, que se desenrolla
  *    ondeando hacia la derecha.
- * 3. Caen las letras de BAMBI una a una. Mientras se espera (como mínimo [minMs], como máximo [maxMs]) el gato
+ * 3. Caen las letras de DUTTI TV una a una. Mientras se espera (como mínimo [minMs], como máximo [maxMs]) el gato
  *    mueve la cola, parpadea, la cinta ondea y, si tarda, aparece una línea fina abajo.
  * 4. Salida: la pantalla se convierte en un fotograma de una tira de película (se aleja y aparecen las perforaciones),
  *    la película avanza y el fotograma siguiente es la app, que ya estaba debajo; al encajar vuelve a ocupar toda la
@@ -203,7 +206,7 @@ fun IntroScreen(
                             onAnimationStart()
                         }
                     } else {
-                        if (raw > 60L) android.util.Log.i("BambiStartup", "intro: fotograma lento de $raw ms en t=${clock.toInt()}")
+                        if (raw > 60L) android.util.Log.i("DuttiStartup", "intro: fotograma lento de $raw ms en t=${clock.toInt()}")
                         clock += dt * speed
                     }
                 }
@@ -320,7 +323,8 @@ private class IntroImages(
                 body = img(R.drawable.intro_body),
                 tail = img(R.drawable.intro_tail),
                 letters = listOf(
-                    R.drawable.intro_b1, R.drawable.intro_a, R.drawable.intro_m, R.drawable.intro_b2, R.drawable.intro_i,
+                    R.drawable.intro_letter_1, R.drawable.intro_letter_2, R.drawable.intro_letter_3, R.drawable.intro_letter_4,
+                    R.drawable.intro_letter_5, R.drawable.intro_letter_6, R.drawable.intro_letter_7,
                 ).map(::img),
                 pops = listOf(
                     R.drawable.intro_pop1, R.drawable.intro_pop2, R.drawable.intro_pop3,
@@ -615,10 +619,10 @@ private fun DrawScope.drawPopcorn(t: Float, land: Float, images: IntroImages) {
     }
 }
 
-/** BAMBI: las letras caen una a una y rebotan. */
+/** DUTTI TV: las letras caen una a una y rebotan. */
 private fun DrawScope.drawLetters(t: Float, images: IntroImages) {
     LetterBoxes.forEachIndexed { i, box ->
-        val start = CatPose.LAND + 770f + i * 85f
+        val start = CatPose.LAND + 770f + i * 60f // 7 letras en el mismo tiempo que antes ocupaban 5
         val p = segment(t, start, start + 680f)
         if (p <= 0f) return@forEachIndexed
         val dy = -340f * (1f - bounceOut(p))
@@ -889,7 +893,7 @@ fun ProfileLoadingScreen(
                 val stroke = 4.dp.toPx()
                 drawCircle(Color.White.copy(alpha = 0.08f), style = Stroke(stroke))
                 drawArc(
-                    color = BambiRed,
+                    color = BrandRed,
                     startAngle = angle - 90f,
                     sweepAngle = sweep,
                     useCenter = false,

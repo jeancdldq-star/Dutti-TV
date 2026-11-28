@@ -7,6 +7,7 @@ import com.shieldstream.tv.domain.ProfileRepository
 import com.shieldstream.tv.domain.SettingsRepository
 import com.shieldstream.tv.model.AppLanguage
 import com.shieldstream.tv.model.AudioCodec
+import com.shieldstream.tv.model.DeviceHardware
 import com.shieldstream.tv.model.HdrType
 import com.shieldstream.tv.model.Profile
 import com.shieldstream.tv.model.Quality
@@ -180,6 +181,6 @@ class SettingsRepositoryImplTest {
         val profiles = mockk<ProfileRepository> {
             every { active } returns MutableStateFlow(Profile("main", "Main", 0))
         }
-        return SettingsRepositoryImpl(context, tokenStore, profiles)
+        return SettingsRepositoryImpl(context, tokenStore, profiles, DeviceHardware(model = "Test TV"))
     }
 }

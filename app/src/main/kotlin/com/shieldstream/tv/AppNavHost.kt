@@ -64,7 +64,7 @@ fun AppNavHost(
     val navController = rememberNavController()
     val gate: SetupGateViewModel = hiltViewModel()
     val watchNextNavigation: WatchNextNavigationViewModel = hiltViewModel()
-    // Al abrir en frío, la intro de Bambi (mientras se precarga el Inicio) va ENCIMA de "¿Quién está viendo?", que ya
+    // Al abrir en frío, la intro de Dutti TV (mientras se precarga el Inicio) va ENCIMA de "¿Quién está viendo?", que ya
     // está debajo: al terminar, la película avanza y el fotograma siguiente es esa pantalla (reveal 0→1, IntroReveal).
     val start = remember { if (gate.needsSetup) "setup" else "profiles" }
     var coldIntro by remember { mutableStateOf(!gate.needsSetup) }

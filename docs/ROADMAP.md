@@ -1,4 +1,4 @@
-# Hoja de ruta de Bambi
+# Hoja de ruta de Dutti TV (heredada de Bambi)
 
 > Documento vivo. Última revisión: 16 de noviembre de 2026.
 > Inspiración funcional: Jellyfin, Emby y el resto de servidores domésticos, adaptada a lo que Bambi ya es

@@ -51,6 +51,10 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
@@ -172,6 +176,11 @@ private fun DetailsContent(
     var actionsOpen by remember { mutableStateOf(false) }
     var ratingTarget by remember { mutableStateOf<TraktRatingTarget?>(null) }
     var episodeMenu by remember { mutableStateOf<Episode?>(null) }
+    // Solo cuenta el episodio enfocado mientras el foco sigue en la lista de episodios (no en botones o reparto).
+    var episodesHaveFocus by remember { mutableStateOf(false) }
+    // Al cerrar el menú de un episodio (mantener OK) el foco vuelve a ese episodio, no a Reproducir (issue #12).
+    var episodeToRefocus by remember { mutableStateOf<Episode?>(null) }
+    val episodeRequester = remember { FocusRequester() }
     BackHandler(enabled = actionsOpen || episodeMenu != null || !panelOpen) {
         when {
             ratingTarget != null -> ratingTarget = null
@@ -192,13 +201,38 @@ private fun DetailsContent(
     LaunchedEffect(panelOpen, actionsOpen, episodeMenu) {
         if (!panelOpen && !actionsOpen && episodeMenu == null) {
             withFrameNanos { }
+            val episode = episodeToRefocus
+            episodeToRefocus = null
+            if (episode != null) {
+                runCatching { episodeRequester.requestFocus() }
+                if (episodesHaveFocus) return@LaunchedEffect
+            }
             runCatching { playRequester.requestFocus() }
         }
     }
 
     val item = state.details.item
 
-    Box(Modifier.fillMaxSize().onBackKey(enabled = panelOpen && !actionsOpen) { panelOpen = false }) {
+    Box(
+        Modifier
+            .fillMaxSize()
+            .onBackKey(enabled = panelOpen && !actionsOpen) { panelOpen = false }
+            // Botón ☰ del mando (Fire TV y otros): abre o cierra las fuentes sin pasar por el botón "Fuentes".
+            .onKeyEvent { event ->
+                if (event.key != Key.Menu || actionsOpen || episodeMenu != null) return@onKeyEvent false
+                if (event.type == KeyEventType.KeyDown && event.nativeKeyEvent.repeatCount == 0) {
+                    if (panelOpen) {
+                        panelOpen = false
+                    } else {
+                        val focused = focusedEpisode
+                            ?.takeIf { episodesHaveFocus && state.isSeries && it.season == state.selectedSeason }
+                        viewModel.openSources(focused)
+                        panelOpen = true
+                    }
+                }
+                true
+            },
+    ) {
         AsyncImage(
             model = item.backdropUrl ?: item.posterUrl,
             contentDescription = null,
@@ -245,19 +279,31 @@ private fun DetailsContent(
                 // Al volver a los botones desde abajo, la página sube del todo: si no, la sinopsis quedaba cortada.
                 modifier = Modifier
                     .padding(start = 56.dp, end = 56.dp)
-                    .onFocusChanged { if (it.hasFocus && pageScroll.value > 0) pageScope.launch { pageScroll.scrollToTopFirmly() } },
+                    // Salvo de paso al cerrar el menú de un episodio: el foco vuelve a ese episodio y la página no debe subir.
+                    .onFocusChanged {
+                        if (it.hasFocus && pageScroll.value > 0 && episodeToRefocus == null) {
+                            pageScope.launch { pageScroll.scrollToTopFirmly() }
+                        }
+                    },
             )
 
             if (state.isSeries) {
                 Spacer(Modifier.height(28.dp))
-                SeasonsAndEpisodes(
-                    state = state,
-                    interactive = !panelOpen && !actionsOpen && episodeMenu == null,
-                    onSeason = { viewModel.selectSeason(it) },
-                    onEpisode = { viewModel.playEpisode(it) },
-                    onEpisodeLongPress = { episodeMenu = it },
-                    onEpisodeFocused = { focusedEpisode = it },
-                )
+                Column(Modifier.onFocusChanged { episodesHaveFocus = it.hasFocus }) {
+                    SeasonsAndEpisodes(
+                        state = state,
+                        interactive = !panelOpen && !actionsOpen && episodeMenu == null,
+                        onSeason = { viewModel.selectSeason(it) },
+                        onEpisode = { viewModel.playEpisode(it) },
+                        onEpisodeLongPress = {
+                            episodeToRefocus = it
+                            episodeMenu = it
+                        },
+                        onEpisodeFocused = { focusedEpisode = it },
+                        focusTarget = episodeToRefocus,
+                        focusTargetRequester = episodeRequester,
+                    )
+                }
             }
 
             val interactive = !panelOpen && !actionsOpen && episodeMenu == null
