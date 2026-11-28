@@ -87,7 +87,7 @@ fun TopBar(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.align(Alignment.CenterStart).padding(start = 32.dp),
         ) {
-            // Marca: gatito + "DUTTI TV" (no enfocable; tools/make_brand_images.py genera la palabra). Las esquinas redondeadas ya vienen en el PNG.
+            // Marca: cuadrado D-TV + "DUTTI TV" en rojo (no enfocable; tools/make_brand_images.py genera la palabra). Las esquinas redondeadas ya vienen en el PNG.
             Image(
                 painter = painterResource(R.drawable.brand_logo),
                 contentDescription = "Dutti TV",
