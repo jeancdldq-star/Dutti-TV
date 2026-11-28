@@ -6,6 +6,10 @@
 
 > Versión propia de [Bambi](https://github.com/grodri99/bambi) (de grodri99, GPL-3.0), adaptada para Fire TV.
 > Se instala como `com.massimofire.tv` y se actualiza desde este repositorio. Novedades en [CHANGELOG.md](CHANGELOG.md).
+>
+> **Instalar en Fire TV con Downloader:** escribe esta dirección en Downloader:
+> `https://github.com/jeancdldq-star/Massimo-Fire/releases/latest/download/MassimoFire.apk`
+> (siempre baja la última versión). Después, la propia app avisa de las versiones nuevas.
 
 **Tu propio Netflix para Android TV.**
 Catálogo de TMDB, fuentes de Torrentio y compañía, reproducción a máxima calidad a través de Real-Debrid
