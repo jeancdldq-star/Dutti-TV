@@ -410,6 +410,41 @@ class DetailsViewModelTest {
         )
     }
 
+    @Test
+    fun `menu key opens the sources of the focused episode without playing it`() = runTest {
+        val item = CatalogItem(
+            id = "77",
+            imdbId = "tt77",
+            type = MediaType.TV,
+            title = "Show",
+            overview = "",
+            posterUrl = null,
+            backdropUrl = null,
+            year = 2020,
+            rating = null,
+        )
+        val first = Episode(1, 1, "First", "", null, 45)
+        val third = Episode(1, 3, "Third", "", null, 45)
+        val catalog = mockk<CatalogRepository>()
+        coEvery { catalog.getDetails(item) } returns CatalogDetails(item = item, seasons = listOf(Season(1, "Season 1", 3)))
+        coEvery { catalog.getEpisodes(item, 1) } returns listOf(first, Episode(1, 2, "Second", "", null, 45), third)
+        coEvery { catalog.getStreams(item, any()) } answers {
+            flowOf(StreamResults(sources = listOf(source(secondArg<Episode>()))))
+        }
+        val holder = SelectedContentHolder().apply { selectItem(item) }
+        val viewModel = viewModel(catalog, holder)
+        testScheduler.advanceUntilIdle()
+
+        viewModel.openSources(third)
+        testScheduler.advanceUntilIdle()
+
+        val content = viewModel.uiState.value as DetailsUiState.Content
+        assertEquals(third, content.selectedEpisode)
+        assertEquals(listOf("1:3"), (content.sources as SourcesState.Ready).sources.map { it.id })
+        assertEquals(false, content.pendingPlay)
+        assertNull(holder.playback.value)
+    }
+
     private fun viewModel(
         catalog: CatalogRepository,
         holder: SelectedContentHolder,

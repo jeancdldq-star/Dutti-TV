@@ -509,6 +509,20 @@ class DetailsViewModel @Inject constructor(
         if (!(sameEpisode && c.sources == SourcesState.Loading)) loadSources(episode)
     }
 
+    /**
+     * Botón ☰ del mando: abre las fuentes del episodio enfocado (o de la película / el episodio elegido) sin
+     * reproducir nada. Ese episodio pasa a ser el elegido, así que Reproducir y la lista van al mismo.
+     */
+    fun openSources(episode: Episode? = null) {
+        val c = content() ?: return
+        if (c.isSeries && episode != null && episode != c.selectedEpisode) {
+            updateContent { it.copy(selectedEpisode = episode, pendingPlay = false) }
+            loadSources(episode)
+            return
+        }
+        ensureSources()
+    }
+
     fun ensureSources() {
         val c = content() ?: return
         if (c.sources is SourcesState.Ready || c.sources == SourcesState.Loading) return

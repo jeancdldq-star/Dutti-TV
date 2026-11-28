@@ -139,7 +139,7 @@ class TorBoxRepositoryImpl @Inject constructor(
 
     /** Hace la llamada y devuelve el JSON si TorBox dice "success"; si no, un error con un mensaje entendible. */
     private fun call(builder: Request.Builder): JSONObject {
-        val request = builder.header("Authorization", "Bearer ${key()}").header("User-Agent", "Bambi").build()
+        val request = builder.header("Authorization", "Bearer ${key()}").header("User-Agent", "DuttiTV").build()
         client.newCall(request).execute().use { response ->
             val text = response.body?.string().orEmpty()
             val json = runCatching { JSONObject(text) }.getOrNull()

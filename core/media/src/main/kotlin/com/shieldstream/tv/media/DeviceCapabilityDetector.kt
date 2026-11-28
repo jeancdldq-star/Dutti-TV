@@ -3,6 +3,8 @@ package com.shieldstream.tv.media
 import android.media.MediaCodecList
 import android.os.Build
 import com.shieldstream.tv.model.DeviceCapabilities
+import com.shieldstream.tv.model.DeviceHardware
+import com.shieldstream.tv.model.DeviceProfile
 import com.shieldstream.tv.model.VideoCodec
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -10,6 +12,7 @@ import javax.inject.Singleton
 @Singleton
 class DeviceCapabilityDetector @Inject constructor(
     private val displayCapabilities: DisplayCapabilityDetector,
+    private val hardware: DeviceHardware,
 ) {
     private val staticCapabilities by lazy {
         DeviceCapabilities(
@@ -17,6 +20,8 @@ class DeviceCapabilityDetector @Inject constructor(
             heapLimitBytes = Runtime.getRuntime().maxMemory(),
             hardwareVideoCodecs = hardwareVideoCodecs(),
             supportedHdr = emptySet(),
+            totalRamBytes = hardware.totalRamBytes,
+            lowMemoryDevice = DeviceProfile.hasLowMemory(hardware),
         )
     }
 

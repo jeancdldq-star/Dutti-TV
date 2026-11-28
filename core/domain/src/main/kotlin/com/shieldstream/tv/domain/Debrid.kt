@@ -51,7 +51,7 @@ interface TorrentioLinkResolver {
 
 enum class SourceProvider(val baseUrl: String?, val torrentioStyle: Boolean) {
     /**
-     * Buscador propio de Bambi para castellano: junta las webs españolas de Torrentio (MejorTorrent, Wolfmax4k,
+     * Buscador propio de Dutti TV para castellano: junta las webs españolas de Torrentio (MejorTorrent, Wolfmax4k,
      * Cinecalidad) y búsquedas con el título en español en Knaben y The Pirate Bay, y deja solo lo que es de este
      * título y dice traer castellano. Va el primero para que su sección salga arriba.
      */

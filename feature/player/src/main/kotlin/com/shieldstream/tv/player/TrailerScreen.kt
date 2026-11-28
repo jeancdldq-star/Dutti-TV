@@ -37,7 +37,7 @@ fun openTrailerExternally(context: Context, key: String) {
 }
 
 /**
- * Tráiler dentro de Bambi con el reproductor oficial de YouTube incrustado (el de cualquier web), a pantalla
+ * Tráiler dentro de Dutti TV con el reproductor oficial de YouTube incrustado (el de cualquier web), a pantalla
  * completa. Va en una pantalla propia sin Compose: dentro de la interfaz de Compose, en la Shield, la vista web
  * sonaba pero el vídeo salía negro.
  *
@@ -77,7 +77,7 @@ class TrailerActivity : Activity() {
                 }
             }
             webViewClient = WebViewClient()
-            addJavascriptInterface(Bridge(), "Bambi")
+            addJavascriptInterface(Bridge(), "DuttiTV")
         }
         loading = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -204,9 +204,9 @@ function onYouTubeIframeAPIReady(){
     playerVars: {autoplay:1, controls:1, rel:0, modestbranding:1, playsinline:1, fs:0, iv_load_policy:3,
                  hl:'$lang', cc_lang_pref:'$lang', origin:'$ORIGIN'},
     events: {
-      onReady: function(e){ Bambi.state('listo'); e.target.playVideo(); },
-      onStateChange: function(e){ Bambi.state(String(e.data)); if (e.data === 1) Bambi.ready(); if (e.data === 0) Bambi.ended(); },
-      onError: function(e){ Bambi.error(String(e.data)); }
+      onReady: function(e){ DuttiTV.state('listo'); e.target.playVideo(); },
+      onStateChange: function(e){ DuttiTV.state(String(e.data)); if (e.data === 1) DuttiTV.ready(); if (e.data === 0) DuttiTV.ended(); },
+      onError: function(e){ DuttiTV.error(String(e.data)); }
     }
   });
 }

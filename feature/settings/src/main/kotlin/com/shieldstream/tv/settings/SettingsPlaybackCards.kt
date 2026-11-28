@@ -326,8 +326,11 @@ internal fun DeviceOptimizationCard(
                         " · " + localizedStringResource(StringsR.string.settings_constrained_memory)
                     else -> ""
                 }
+                val ram = capabilities.totalRamBytes.takeIf { it > 0 }
+                    ?.let { bytes -> " · RAM %.1f GB".format(bytes / (1024.0 * 1024 * 1024)) }
+                    .orEmpty()
                 Text(
-                    "${capabilities.model} · ${capabilities.heapLimitBytes / (1024 * 1024)} MB$memory\n$codecs\n$hdr",
+                    "${capabilities.model}$ram · ${capabilities.heapLimitBytes / (1024 * 1024)} MB$memory\n$codecs\n$hdr",
                     style = MaterialTheme.typography.bodySmall,
                     color = Color.White.copy(alpha = 0.45f),
                     modifier = Modifier.padding(top = 8.dp),

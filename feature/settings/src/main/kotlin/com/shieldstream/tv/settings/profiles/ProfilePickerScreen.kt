@@ -106,9 +106,9 @@ fun ProfilePickerScreen(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.align(Alignment.TopStart).padding(start = 48.dp, top = 32.dp),
         ) {
-            Image(painterResource(R.drawable.bambi_logo), contentDescription = "Massimo Fire", modifier = Modifier.size(40.dp))
+            Image(painterResource(R.drawable.brand_logo), contentDescription = "Dutti TV", modifier = Modifier.size(40.dp))
             Spacer(Modifier.width(12.dp))
-            Image(painterResource(R.drawable.bambi_wordmark), contentDescription = null, modifier = Modifier.height(22.dp))
+            Image(painterResource(R.drawable.brand_wordmark), contentDescription = null, modifier = Modifier.height(22.dp))
         }
 
         Column(

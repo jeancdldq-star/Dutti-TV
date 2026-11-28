@@ -34,6 +34,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -103,6 +105,8 @@ internal fun SeasonsAndEpisodes(
     onEpisode: (Episode) -> Unit,
     onEpisodeLongPress: (Episode) -> Unit,
     onEpisodeFocused: (Episode) -> Unit = {},
+    focusTarget: Episode? = null,
+    focusTargetRequester: FocusRequester? = null,
 ) {
     val seasons = state.details.seasons
     val loadedEpisodes = (state.episodes as? EpisodesState.Ready)?.episodes.orEmpty()
@@ -185,6 +189,7 @@ internal fun SeasonsAndEpisodes(
                             onClick = { onEpisode(ep) },
                             onLongClick = { onEpisodeLongPress(ep) },
                             onFocused = { onEpisodeFocused(ep) },
+                            focusRequester = focusTargetRequester?.takeIf { ep == focusTarget },
                         )
                     }
                 }
@@ -230,6 +235,7 @@ private fun EpisodeCard(
     onClick: () -> Unit,
     onLongClick: () -> Unit,
     onFocused: () -> Unit = {},
+    focusRequester: FocusRequester? = null,
 ) {
     var focused by remember { mutableStateOf(false) }
     LaunchedEffect(focused) { if (focused) onFocused() }
@@ -251,6 +257,7 @@ private fun EpisodeCard(
                 .clip(shape)
                 .background(Color(0xFF232327))
                 .then(if (focused) Modifier.border(2.dp, Color.White, shape) else Modifier)
+                .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
                 .onFocusChanged { focused = it.isFocused }
                 .then(if (enabled) Modifier.tvClickable(onLongClick = onLongClick, onClick = onClick) else Modifier.tvClickable(enabled = false) {}),
         ) {

@@ -5,7 +5,6 @@ import com.shieldstream.tv.model.AppLanguage
 import com.shieldstream.tv.model.Lang
 import com.shieldstream.tv.model.DeviceOptimization
 import android.content.Context
-import android.os.Build
 import com.shieldstream.tv.data.security.TokenStore
 import com.shieldstream.tv.domain.CatalogProvider
 import com.shieldstream.tv.domain.DebridService
@@ -13,6 +12,7 @@ import com.shieldstream.tv.domain.ProfileRepository
 import com.shieldstream.tv.domain.SettingsRepository
 import com.shieldstream.tv.domain.enabledSourceProviders
 import com.shieldstream.tv.model.AudioCodec
+import com.shieldstream.tv.model.DeviceHardware
 import com.shieldstream.tv.model.DeviceProfile
 import com.shieldstream.tv.model.HdrType
 import com.shieldstream.tv.model.Quality
@@ -32,6 +32,7 @@ class SettingsRepositoryImpl @Inject constructor(
     @ApplicationContext context: Context,
     private val tokenStore: TokenStore,
     private val profiles: ProfileRepository,
+    hardware: DeviceHardware,
 ) : SettingsRepository {
 
     private val prefs = context.getSharedPreferences(AppLanguage.PREFS, Context.MODE_PRIVATE)
@@ -46,11 +47,11 @@ class SettingsRepositoryImpl @Inject constructor(
             .getOrDefault(DeviceOptimization.AUTOMATIC),
     )
     private val maxBufferFlow = MutableStateFlow(
-        prefs.getInt(KEY_BUFFER, DeviceProfile.defaultBufferSeconds(Build.MODEL)),
+        prefs.getInt(KEY_BUFFER, DeviceProfile.defaultBufferSeconds(hardware)),
     )
     private val seekThumbnailsFlow = MutableStateFlow(prefs.getBoolean(KEY_SEEK_THUMBNAILS, true))
     private val lightweightUiFlow = MutableStateFlow(
-        prefs.getBoolean(KEY_LIGHTWEIGHT_UI, DeviceProfile.lightweightUiDefault(Build.MODEL)),
+        prefs.getBoolean(KEY_LIGHTWEIGHT_UI, DeviceProfile.lightweightUiDefault(hardware)),
     )
     override val lightweightUi: Flow<Boolean> = lightweightUiFlow
     override val lightweightUiEnabled: Boolean get() = lightweightUiFlow.value

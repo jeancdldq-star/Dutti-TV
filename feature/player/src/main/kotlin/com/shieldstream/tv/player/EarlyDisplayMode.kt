@@ -4,6 +4,7 @@ import android.app.Activity
 import android.os.Build
 import android.util.Log
 import android.view.Display
+import androidx.annotation.MainThread
 import androidx.annotation.RequiresApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -28,54 +29,48 @@ internal fun selectMatchingDisplayMode(
     if (frameRate <= 0f) return null
     val sameSize = modes.filter { it.width == width && it.height == height }
     val closest = sameSize.minByOrNull { abs(it.refreshRate - frameRate) } ?: return null
-    val tolerance = max(MIN_REFRESH_TOLERANCE_HZ, frameRate * RELATIVE_REFRESH_TOLERANCE)
-    return closest.takeIf { abs(it.refreshRate - frameRate) <= tolerance }
+    return closest.takeIf { refreshRatesMatch(it.refreshRate, frameRate) }
 }
 
-/** Selects the display mode before ExoPlayer starts decoding, then waits for it to stabilize. */
-internal class EarlyDisplayModeRequest(
-    private val activity: Activity,
-    private val frameRate: Float,
-) {
+private fun refreshRatesMatch(refreshRate: Float, frameRate: Float): Boolean =
+    abs(refreshRate - frameRate) <= max(MIN_REFRESH_TOLERANCE_HZ, frameRate * RELATIVE_REFRESH_TOLERANCE)
+
+/**
+ * Asks for a display mode through the window's preferredDisplayModeId. Unlike Surface.setFrameRate
+ * (Android 12+), this works from Android 6, which covers Fire OS 6/7 devices such as the Fire TV Cube.
+ *
+ * One instance per player: the early probe and the in-playback detection share it, so the original
+ * mode is remembered once and restored once, whatever order the callers finish in.
+ */
+internal class WindowDisplayModeSwitcher(private val activity: Activity) {
     private var originalModeId: Int? = null
 
-    suspend fun applyAndWait() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return
-        val target = withContext(Dispatchers.Main) {
-            val window = activity.window
-            val display = window.decorView.display ?: return@withContext null
-            val active = display.mode
-            val selected = selectMatchingDisplayMode(
-                modes = display.supportedModes.map { it.toSpec() },
-                width = active.physicalWidth,
-                height = active.physicalHeight,
-                frameRate = frameRate,
-            ) ?: return@withContext null
-            if (originalModeId == null) originalModeId = active.modeId
-            if (selected.modeId != active.modeId) {
-                window.attributes = window.attributes.apply { preferredDisplayModeId = selected.modeId }
-            }
-            Log.i(TAG, "WINDOW_MODE target=$frameRate selected=${selected.refreshRate} mode=${selected.modeId}")
-            selected
-        } ?: return
-
-        var stablePolls = 0
-        val settled = withTimeoutOrNull(SWITCH_TIMEOUT_MS) {
-            while (stablePolls < REQUIRED_STABLE_POLLS) {
-                val current = withContext(Dispatchers.Main) { activity.window.decorView.display?.mode }
-                if (current != null && abs(current.refreshRate - target.refreshRate) <=
-                    max(MIN_REFRESH_TOLERANCE_HZ, target.refreshRate * RELATIVE_REFRESH_TOLERANCE)
-                ) {
-                    stablePolls++
-                } else {
-                    stablePolls = 0
-                }
-                if (stablePolls < REQUIRED_STABLE_POLLS) delay(POLL_INTERVAL_MS)
-            }
-        } != null
-        Log.i(TAG, "WINDOW_MODE ${if (settled) "settled" else "timeout"} target=${target.refreshRate}")
+    /** Requests the mode matching [frameRate] at the current resolution; null when none fits. */
+    @MainThread
+    fun request(frameRate: Float): DisplayModeSpec? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return null
+        val window = activity.window
+        val display = window.decorView.display ?: return null
+        val active = display.mode
+        val selected = selectMatchingDisplayMode(
+            modes = display.supportedModes.map { it.toSpec() },
+            width = active.physicalWidth,
+            height = active.physicalHeight,
+            frameRate = frameRate,
+        ) ?: return null
+        if (originalModeId == null) originalModeId = active.modeId
+        if (selected.modeId != active.modeId && window.attributes.preferredDisplayModeId != selected.modeId) {
+            window.attributes = window.attributes.apply { preferredDisplayModeId = selected.modeId }
+        }
+        Log.i(TAG, "WINDOW_MODE target=$frameRate selected=${selected.refreshRate} mode=${selected.modeId}")
+        return selected
     }
 
+    @MainThread
+    fun currentRefreshRate(): Float? =
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) null else activity.window.decorView.display?.mode?.refreshRate
+
+    @MainThread
     fun restore() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return
         val original = originalModeId ?: return
@@ -87,6 +82,34 @@ internal class EarlyDisplayModeRequest(
 
     @RequiresApi(Build.VERSION_CODES.M)
     private fun Display.Mode.toSpec() = DisplayModeSpec(modeId, physicalWidth, physicalHeight, refreshRate)
+
+    private companion object {
+        const val TAG = "FrameRate"
+    }
+}
+
+/** Selects the display mode before ExoPlayer starts decoding, then waits for it to stabilize. */
+internal class EarlyDisplayModeRequest(
+    private val switcher: WindowDisplayModeSwitcher,
+    private val frameRate: Float,
+) {
+    suspend fun applyAndWait() {
+        val target = withContext(Dispatchers.Main) { switcher.request(frameRate) } ?: return
+
+        var stablePolls = 0
+        val settled = withTimeoutOrNull(SWITCH_TIMEOUT_MS) {
+            while (stablePolls < REQUIRED_STABLE_POLLS) {
+                val current = withContext(Dispatchers.Main) { switcher.currentRefreshRate() }
+                if (current != null && refreshRatesMatch(current, target.refreshRate)) {
+                    stablePolls++
+                } else {
+                    stablePolls = 0
+                }
+                if (stablePolls < REQUIRED_STABLE_POLLS) delay(POLL_INTERVAL_MS)
+            }
+        } != null
+        Log.i(TAG, "WINDOW_MODE ${if (settled) "settled" else "timeout"} target=${target.refreshRate}")
+    }
 
     private companion object {
         const val TAG = "FrameRate"

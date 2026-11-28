@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.1.1] - Dutti TV
+
+- **Nuevo nombre: Dutti TV.** La app pasa a llamarse Dutti TV, se instala como `com.duttitv.tv` y se actualiza desde
+  `jeancdldq-star/Dutti-TV` con el archivo `DuttiTV.apk`. Como el identificador es nuevo, se instala junto a Massimo
+  Fire (no la sustituye) y hay que configurarla una vez. El gatito se queda; la palabra BAMBI del logo, la entrada y
+  el banner pasan a ser DUTTI TV.
+- **Frecuencia de imagen en Fire TV y Android 9–11:** si la app no averigua los fotogramas antes de empezar, ahora
+  también cambia la tele a 24 Hz (o la que toque) durante la reproducción, y vuelve a la frecuencia normal al salir.
+  Antes ese cambio solo existía en Android 12 o superior.
+- **Aparatos con poca memoria:** los de menos de ~1,75 GB (Fire TV Stick de 1 y 1,5 GB) o que Android declara de poca
+  memoria empiezan con la interfaz ligera, un búfer más pequeño y menos caché de imágenes. Los de 2 GB, como el Fire
+  TV Cube, siguen igual. Ajustes muestra la memoria detectada.
+- **Botón ☰ del mando en la ficha:** abre o cierra la lista de fuentes. Sobre un episodio, abre las de ese episodio.
+- **Menú de un episodio (mantener OK):** al cerrarlo, el foco vuelve a ese episodio en vez de saltar a Reproducir.
+
 ## [1.1.0] - Massimo Fire
 
 Primera versión de Massimo Fire, basada en Bambi 1.0.8 de grodri99 (GPL-3.0).

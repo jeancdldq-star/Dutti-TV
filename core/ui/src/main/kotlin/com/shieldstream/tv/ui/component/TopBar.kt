@@ -87,15 +87,15 @@ fun TopBar(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.align(Alignment.CenterStart).padding(start = 32.dp),
         ) {
-            // Marca de Bambi: gatito + "BAMBI" (no enfocable). Las esquinas redondeadas ya vienen en el PNG.
+            // Marca: gatito + "DUTTI TV" (no enfocable; tools/make_brand_images.py genera la palabra). Las esquinas redondeadas ya vienen en el PNG.
             Image(
-                painter = painterResource(R.drawable.bambi_logo),
-                contentDescription = "Massimo Fire",
+                painter = painterResource(R.drawable.brand_logo),
+                contentDescription = "Dutti TV",
                 modifier = Modifier.size(40.dp),
             )
             Spacer(Modifier.width(12.dp))
             Image(
-                painter = painterResource(R.drawable.bambi_wordmark),
+                painter = painterResource(R.drawable.brand_wordmark),
                 contentDescription = null,
                 modifier = Modifier.height(22.dp),
             )

@@ -28,6 +28,10 @@ data class DeviceCapabilities(
     val heapLimitBytes: Long,
     val hardwareVideoCodecs: Set<VideoCodec>,
     val supportedHdr: Set<HdrType>,
+    /** ActivityManager total RAM; 0 when unknown. */
+    val totalRamBytes: Long = 0L,
+    /** See DeviceProfile.hasLowMemory. */
+    val lowMemoryDevice: Boolean = false,
 )
 
 data class PlaybackPolicy(
@@ -44,28 +48,32 @@ data class PlaybackPolicy(
         private const val MIB = 1024 * 1024
         private const val CONSTRAINED_HEAP_LIMIT_BYTES = 256L * MIB
 
-        fun automatic(heapLimitBytes: Long): PlaybackPolicy = if (heapLimitBytes <= CONSTRAINED_HEAP_LIMIT_BYTES) {
-            PlaybackPolicy(
-                minBufferSeconds = 30,
-                maxBufferSeconds = 40,
-                targetBufferBytes = 40 * MIB,
-                bufferForPlaybackMs = 3_000,
-                bufferForPlaybackAfterRebufferMs = 5_000,
-                backBufferMs = 5_000,
-                seekThumbnails = false,
-                memoryProfile = MemoryProfile.CONSTRAINED,
-            )
-        } else {
-            PlaybackPolicy(
-                minBufferSeconds = 50,
-                maxBufferSeconds = 80,
-                targetBufferBytes = 112 * MIB,
-                bufferForPlaybackMs = 5_000,
-                bufferForPlaybackAfterRebufferMs = 10_000,
-                backBufferMs = 15_000,
-                seekThumbnails = true,
-                memoryProfile = MemoryProfile.FULL,
-            )
+        /** Constrained when the app heap is small or the whole device has little RAM (1–1.5 GB Fire TV Sticks). */
+        fun automatic(heapLimitBytes: Long, lowMemoryDevice: Boolean = false): PlaybackPolicy {
+            val constrained = lowMemoryDevice || heapLimitBytes <= CONSTRAINED_HEAP_LIMIT_BYTES
+            return if (constrained) {
+                PlaybackPolicy(
+                    minBufferSeconds = 30,
+                    maxBufferSeconds = 40,
+                    targetBufferBytes = 40 * MIB,
+                    bufferForPlaybackMs = 3_000,
+                    bufferForPlaybackAfterRebufferMs = 5_000,
+                    backBufferMs = 5_000,
+                    seekThumbnails = false,
+                    memoryProfile = MemoryProfile.CONSTRAINED,
+                )
+            } else {
+                PlaybackPolicy(
+                    minBufferSeconds = 50,
+                    maxBufferSeconds = 80,
+                    targetBufferBytes = 112 * MIB,
+                    bufferForPlaybackMs = 5_000,
+                    bufferForPlaybackAfterRebufferMs = 10_000,
+                    backBufferMs = 15_000,
+                    seekThumbnails = true,
+                    memoryProfile = MemoryProfile.FULL,
+                )
+            }
         }
 
         fun custom(maxBufferSeconds: Int, seekThumbnails: Boolean): PlaybackPolicy {

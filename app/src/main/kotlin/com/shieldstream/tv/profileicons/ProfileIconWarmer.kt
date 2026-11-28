@@ -67,7 +67,7 @@ class ProfileIconWarmer @Inject constructor(
         return runCatching {
             target.parentFile?.mkdirs()
             val tmp = File(target.parentFile, target.name + ".part")
-            client.newCall(Request.Builder().url(url).header("User-Agent", "Bambi").build()).execute().use { response ->
+            client.newCall(Request.Builder().url(url).header("User-Agent", "DuttiTV").build()).execute().use { response ->
                 if (!response.isSuccessful) return@runCatching false
                 val body = response.body ?: return@runCatching false
                 tmp.outputStream().use { out -> body.byteStream().copyTo(out) }

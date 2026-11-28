@@ -61,7 +61,7 @@ internal class TorrentIndexers(private val torrentio: TorrentioApi, private val 
 
     /** El resultado con el formato de Torrentio, para mapearlo igual que el resto ([toStreamSource]). */
     fun dto(p: SourceProvider, hit: IndexerHit) = TorrentioStreamDto(
-        name = "Bambi\n${hit.name}",
+        name = "Dutti TV\n${hit.name}",
         title = "${hit.name}\n👤 ${hit.seeders} 💾 ${"%.2f".format(java.util.Locale.US, hit.size / 1_073_741_824.0)} GB ⚙️ ${texts.get(p.titleResource)}",
         infoHash = hit.hash.lowercase(),
     )

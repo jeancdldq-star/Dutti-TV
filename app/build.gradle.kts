@@ -30,11 +30,11 @@ android {
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "com.massimofire.tv"
+        applicationId = "com.duttitv.tv"
         minSdk = 21
         targetSdk = 35
-        versionCode = 110
-        versionName = "1.1.0"
+        versionCode = 111
+        versionName = "1.1.1"
         manifestPlaceholders["appLabel"] = "@string/app_name"
 
         buildConfigField("String", "RD_TOKEN", "\"$rdToken\"")
@@ -71,7 +71,7 @@ android {
         debug {
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-pruebas"
-            manifestPlaceholders["appLabel"] = "Massimo Fire (pruebas)"
+            manifestPlaceholders["appLabel"] = "Dutti TV (pruebas)"
         }
         release {
             isMinifyEnabled = false
@@ -85,7 +85,7 @@ android {
             isDebuggable = false
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-benchmark"
-            manifestPlaceholders["appLabel"] = "Massimo Fire (benchmark)"
+            manifestPlaceholders["appLabel"] = "Dutti TV (benchmark)"
             signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += "release"
         }

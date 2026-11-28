@@ -4,7 +4,7 @@ import com.shieldstream.tv.model.SpanishAudio
 import java.text.Normalizer
 
 /**
- * Buscador propio de Bambi para contenido en castellano. Las webs españolas publican con el título en español
+ * Buscador propio de Dutti TV para contenido en castellano. Las webs españolas publican con el título en español
  * y a su manera ("Juego de Tronos - Temporada 1 [HDTV][Cap.101][Castellano]"), así que las búsquedas normales
  * (título en inglés + S01E01) no las encuentran. Aquí se preparan búsquedas con los títulos en español y se
  * decide qué resultados valen: tienen que decir que traen castellano, ser de este título y, en series,

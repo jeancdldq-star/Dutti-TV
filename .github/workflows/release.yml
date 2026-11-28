@@ -81,13 +81,14 @@ jobs:
         run: |
           : "${KEYSTORE_BASE64:?Missing RELEASE_KEYSTORE_BASE64}"
           : "${STORE_PASSWORD:?Missing RELEASE_STORE_PASSWORD}"
-          # Massimo Fire usa la misma contraseña para el almacén y la clave, y el alias massimofire.
+          # Misma contraseña para el almacén y la clave. El alias sigue siendo massimofire: es el nombre de la clave
+          # dentro del almacén de firma (no se ve en la app) y cambiarlo obligaría a crear otra firma.
           STORE_PASSWORD="$(printf '%s' "$STORE_PASSWORD" | tr -d '[:space:]')"
           KEY_PASSWORD="${KEY_PASSWORD:-$STORE_PASSWORD}"
           KEY_ALIAS="${KEY_ALIAS:-massimofire}"
           # Trakt es opcional: sin estas variables la app funciona y Trakt sale como no configurado.
           TRAKT_URI="${TRAKT_URI:-urn:ietf:wg:oauth:2.0:oob}"
-          KEYSTORE="$RUNNER_TEMP/keystore/massimofire.keystore"
+          KEYSTORE="$RUNNER_TEMP/keystore/release.keystore"
           mkdir -p "$(dirname "$KEYSTORE")"
           # Lo pegado a mano puede traer espacios o saltos de línea: fuera antes de descodificar.
           printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > "$KEYSTORE"
@@ -112,11 +113,11 @@ jobs:
       - name: Run Android lint
         run: ./gradlew --no-daemon lintDebug
 
-      - name: Prepare MassimoFire.apk
+      - name: Prepare DuttiTV.apk
         run: |
           mkdir -p "$RUNNER_TEMP/release-artifact"
-          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/release-artifact/MassimoFire.apk"
-          test -s "$RUNNER_TEMP/release-artifact/MassimoFire.apk"
+          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/release-artifact/DuttiTV.apk"
+          test -s "$RUNNER_TEMP/release-artifact/DuttiTV.apk"
 
       - name: Prepare curated release notes
         run: |
@@ -131,9 +132,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$RELEASE_TAG" "$RUNNER_TEMP/release-artifact/MassimoFire.apk" \
+          gh release create "$RELEASE_TAG" "$RUNNER_TEMP/release-artifact/DuttiTV.apk" \
             --repo "$GITHUB_REPOSITORY" \
-            --title "Massimo Fire ${RELEASE_TAG#v}" \
+            --title "Dutti TV ${RELEASE_TAG#v}" \
             --notes-file "$RUNNER_TEMP/release-notes.md" \
             --target "$GITHUB_SHA" \
             --latest

@@ -15,20 +15,30 @@ import androidx.media3.exoplayer.analytics.AnalyticsListener
 import androidx.media3.exoplayer.video.VideoFrameMetadataListener
 import androidx.media3.ui.PlayerView
 
-/** Allows display-mode changes that Media3's seamless-only strategy would reject. */
+/**
+ * Allows display-mode changes that Media3's seamless-only strategy would reject.
+ *
+ * Android 12+ uses Surface.setFrameRate. Older systems (Fire OS 7 is Android 9) use the window's
+ * preferred display mode through [windowModeSwitcher], which the caller restores when playback ends.
+ */
 @OptIn(UnstableApi::class)
-class ContentFrameRateMatcher(
+internal class ContentFrameRateMatcher(
     private val playerView: PlayerView,
     private val player: ExoPlayer,
     private val enabled: Boolean,
     private val initialFrameRate: Float? = null,
+    private val windowModeSwitcher: WindowDisplayModeSwitcher? = null,
 ) {
     private val surfaceView = playerView.videoSurfaceView as? SurfaceView
+    private val useSurfaceApi = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && surfaceView != null
+    private val useWindowApi = Build.VERSION.SDK_INT >= Build.VERSION_CODES.M &&
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.S && windowModeSwitcher != null
     @Volatile private var attached = false
     @Volatile private var contentFrameRate = NO_FRAME_RATE
     private val estimator = ContentFrameRateEstimator()
     private var appliedSurface: Surface? = null
     private var appliedFrameRate = NO_FRAME_RATE
+    @Volatile private var requestedWindowRate = NO_FRAME_RATE
 
     private val analyticsListener = object : AnalyticsListener {
         override fun onVideoInputFormatChanged(
@@ -74,16 +84,17 @@ class ContentFrameRateMatcher(
         Log.i(
             TAG,
             "FRAME_RATE_MATCH attach enabled=$enabled surface=${playerView.videoSurfaceView?.javaClass?.simpleName} " +
-                "format=${player.videoFormat?.frameRate} initial=$initialFrameRate",
+                "format=${player.videoFormat?.frameRate} initial=$initialFrameRate " +
+                "api=${if (useSurfaceApi) "surface" else if (useWindowApi) "window" else "none"}",
         )
-        if (attached || !enabled || Build.VERSION.SDK_INT < Build.VERSION_CODES.S || surfaceView == null) return
+        if (attached || !enabled || !(useSurfaceApi || useWindowApi)) return
         attached = true
         contentFrameRate = initialFrameRate?.takeIf { it.isUsable() }
             ?: player.videoFormat?.frameRate
             ?: NO_FRAME_RATE
         player.addAnalyticsListener(analyticsListener)
         player.setVideoFrameMetadataListener(frameMetadataListener)
-        surfaceView.holder.addCallback(surfaceCallback)
+        if (useSurfaceApi) surfaceView?.holder?.addCallback(surfaceCallback)
         if (contentFrameRate.isUsable()) apply()
     }
 
@@ -92,15 +103,20 @@ class ContentFrameRateMatcher(
         attached = false
         player.removeAnalyticsListener(analyticsListener)
         player.clearVideoFrameMetadataListener(frameMetadataListener)
-        surfaceView?.holder?.removeCallback(surfaceCallback)
+        if (useSurfaceApi) surfaceView?.holder?.removeCallback(surfaceCallback)
         clearFrameRate()
     }
 
     @Synchronized
     private fun apply() {
-        if (!attached || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
+        if (!attached) return
         val rate = contentFrameRate
         if (!rate.isUsable()) return
+        if (useWindowApi) {
+            requestWindowMode(rate)
+            return
+        }
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
         val surface = surfaceView?.holder?.surface ?: return
         if (!surface.isValid || (appliedSurface === surface && appliedFrameRate == rate)) return
         runCatching {
@@ -118,8 +134,22 @@ class ContentFrameRateMatcher(
         }
     }
 
+    /** Can run on the playback thread (frame estimator), so the window change is posted to the UI thread. */
+    private fun requestWindowMode(rate: Float) {
+        val switcher = windowModeSwitcher ?: return
+        if (requestedWindowRate == rate) return
+        requestedWindowRate = rate
+        playerView.post {
+            if (!attached || requestedWindowRate != rate) return@post
+            val selected = switcher.request(rate)
+            Log.i(TAG, "FRAME_RATE_MATCH content=$rate strategy=WINDOW selected=${selected?.refreshRate}")
+        }
+    }
+
     @Synchronized
     private fun clearFrameRate() {
+        // Window mode is not cleared mid-playback: PlayerScreen restores the original mode when it leaves.
+        requestedWindowRate = NO_FRAME_RATE
         val surface = appliedSurface ?: return
         appliedSurface = null
         appliedFrameRate = NO_FRAME_RATE
