@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.1.0] - Massimo Fire
+
+Primera versión de Massimo Fire, basada en Bambi 1.0.8 de grodri99 (GPL-3.0).
+
+- **Anime y series con temporadas distintas en TMDB e IMDb:** Torrentio, Peerflix, Comet, AIOStreams y las webs
+  españolas reciben el capítulo con la numeración de IMDb (la de Stremio). Antes, en series como Tokyo Revengers
+  (TMDB: una temporada de 50 capítulos; IMDb: 24 + 13 + 13) se pedía `1x30` en vez de `2x6` y no salía ninguna
+  fuente. Si la traducción no está disponible se usa la numeración de siempre.
+- **App propia:** se llama Massimo Fire, se instala como `com.massimofire.tv` (convive con Bambi) y se actualiza desde
+  `jeancdldq-star/Massimo-Fire` con el archivo `MassimoFire.apk`.
+- El tema rojo de perfil pasa a llamarse «Fuego».
+
 ## [1.0.8] - Bambi
 
 - **Multidebrid en todas las fuentes:** The Pirate Bay, Knaben, Nyaa, el buscador de castellano y Comet funcionan con

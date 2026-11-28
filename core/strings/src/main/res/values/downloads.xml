@@ -31,9 +31,9 @@
     <string name="downloads_storage">Downloads folder</string>
     <string name="downloads_storage_hint">Where downloaded movies and episodes are saved. Left/right to change it.</string>
     <string name="downloads_storage_free">%1$s free of %2$s</string>
-    <string name="downloads_storage_note">Saved in Bambi\'s folder on that drive (Android/data/…/Bambi descargas) and deleted if you uninstall the app.</string>
+    <string name="downloads_storage_note">Saved in Massimo Fire\'s folder on that drive (Android/data/…/Massimo Fire descargas) and deleted if you uninstall the app.</string>
     <string name="downloads_size">%1$s of %2$s</string>
-    <string name="downloads_started_many">%1$d downloads queued. You can keep using Bambi.</string>
+    <string name="downloads_started_many">%1$d downloads queued. You can keep using Massimo Fire.</string>
     <string name="downloads_download_options">Download…</string>
     <string name="downloads_download_movie">Download the movie</string>
     <string name="downloads_option_episode">This episode (%1$s)</string>

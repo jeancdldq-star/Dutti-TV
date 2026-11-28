@@ -270,7 +270,7 @@ class DownloadsRepositoryImpl @Inject constructor(
         private const val PREFS = "downloads"
         private const val KEY_LIST = "list"
         private const val KEY_STORAGE = "storage_path"
-        private const val FOLDER = "Bambi descargas"
+        private const val FOLDER = "Massimo Fire descargas"
         private const val SPACE_MARGIN = 500L * 1024 * 1024
         private const val PERSIST_INTERVAL_MS = 3_000L
         const val WORK_TAG = "downloads"

@@ -4,8 +4,8 @@
 
 Bambi is an Android TV streaming client written in Kotlin with Jetpack Compose, Hilt, Retrofit, AndroidX Media3, and Coil. It uses TMDB for catalog metadata, Trakt for synchronization, and user-configured debrid/source providers for playback. The app supports multiple local profiles, per-profile watch state and preferences, external subtitles, and episode release tracking.
 
-- Stable application ID: `com.shieldstream.tv`.
-- Debug application ID: `com.shieldstream.tv.debug`; it is a separate installation with separate data.
+- Stable application ID: `com.massimofire.tv` (Massimo Fire; Kotlin packages and namespaces stay `com.shieldstream.tv`).
+- Debug application ID: `com.massimofire.tv.debug`; it is a separate installation with separate data.
 - Minimum SDK: 21. Target SDK: 35. TV landscape UI.
 - UI text uses `tr("Español", "English")`. Keep both languages in user-facing text.
 - The project is GPL-3.0. Third-party services and components retain their own terms and licenses.

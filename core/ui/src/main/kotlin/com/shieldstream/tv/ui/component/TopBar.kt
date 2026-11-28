@@ -90,7 +90,7 @@ fun TopBar(
             // Marca de Bambi: gatito + "BAMBI" (no enfocable). Las esquinas redondeadas ya vienen en el PNG.
             Image(
                 painter = painterResource(R.drawable.bambi_logo),
-                contentDescription = "Bambi",
+                contentDescription = "Massimo Fire",
                 modifier = Modifier.size(40.dp),
             )
             Spacer(Modifier.width(12.dp))

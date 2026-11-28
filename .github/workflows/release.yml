@@ -91,11 +91,11 @@ jobs:
       - name: Run Android lint
         run: ./gradlew --no-daemon lintDebug
 
-      - name: Prepare Bambi.apk
+      - name: Prepare MassimoFire.apk
         run: |
           mkdir -p "$RUNNER_TEMP/release-artifact"
-          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/release-artifact/Bambi.apk"
-          test -s "$RUNNER_TEMP/release-artifact/Bambi.apk"
+          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/release-artifact/MassimoFire.apk"
+          test -s "$RUNNER_TEMP/release-artifact/MassimoFire.apk"
 
       - name: Prepare curated release notes
         run: |
@@ -110,9 +110,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$RELEASE_TAG" "$RUNNER_TEMP/release-artifact/Bambi.apk" \
+          gh release create "$RELEASE_TAG" "$RUNNER_TEMP/release-artifact/MassimoFire.apk" \
             --repo "$GITHUB_REPOSITORY" \
-            --title "Bambi ${RELEASE_TAG#v}" \
+            --title "Massimo Fire ${RELEASE_TAG#v}" \
             --notes-file "$RUNNER_TEMP/release-notes.md" \
             --latest \
             --verify-tag

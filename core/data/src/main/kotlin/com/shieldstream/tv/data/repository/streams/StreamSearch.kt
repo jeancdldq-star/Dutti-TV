@@ -17,7 +17,9 @@ import com.shieldstream.tv.strings.Texts
 import com.shieldstream.tv.strings.sectionResource
 import com.shieldstream.tv.strings.titleResource
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.channelFlow
@@ -47,6 +49,7 @@ internal class StreamSearch(
     private val torrentioSearch = TorrentioSearch(torrentio, store, settings, titles, addons, texts)
     private val scrapers = ScraperSearch(indexers, titles, texts, ::canPickFile)
     private val castellano = CastellanoSearch(torrentio, indexers, titles, texts, ::canPickFile)
+    private val imdbNumbering = ImdbNumbering(torrentio, titles)
 
     fun streams(item: CatalogItem, episode: Episode?): Flow<StreamResults> = channelFlow {
         val aioConfigured = !store.getSecret(TokenStore.keyNameFor(ApiService.AIOSTREAMS)).isNullOrBlank()
@@ -86,10 +89,23 @@ internal class StreamSearch(
         }
         send(snapshot())
         coroutineScope {
+            // Los addons de Stremio (Torrentio, Peerflix, Comet, AIOStreams y las webs españolas de Torrentio)
+            // numeran los capítulos como IMDb, no como TMDB. Se traduce una vez, en paralelo con los demás
+            // buscadores, y solo si alguno de esos addons está activo.
+            val addonStreamId = async(start = CoroutineStart.LAZY) {
+                if (item.type == MediaType.TV && episode != null) {
+                    val (s, e) = imdbNumbering.forAddons(item, imdbId, episode)
+                    "$imdbId:$s:$e"
+                } else {
+                    streamId
+                }
+            }
             providers.map { p ->
                 launch {
                     val r = try {
-                        Result.success(withTimeout(PROVIDER_TIMEOUT_MS) { providerStreams(p, item, type, streamId) })
+                        Result.success(withTimeout(PROVIDER_TIMEOUT_MS) {
+                            providerStreams(p, item, type, if (p in IMDB_ADDONS) addonStreamId.await() else streamId)
+                        })
                     } catch (e: TimeoutCancellationException) {
                         Result.failure(e)
                     } catch (e: CancellationException) {
@@ -107,6 +123,8 @@ internal class StreamSearch(
                     }
                 }
             }.joinAll()
+            // Si ningún addon la ha pedido, no ha llegado a empezar: sin esto coroutineScope la esperaría siempre.
+            addonStreamId.cancel()
         }
         if (snapshot().sources.isEmpty()) {
             val failed = done.filter { it.value.isFailure }
@@ -146,5 +164,14 @@ internal class StreamSearch(
 
     private companion object {
         const val PROVIDER_TIMEOUT_MS = 25_000L
+
+        /** Buscadores que piden por id de IMDb con su numeración de capítulos (los demás buscan por título). */
+        val IMDB_ADDONS = setOf(
+            SourceProvider.TORRENTIO,
+            SourceProvider.PEERFLIX,
+            SourceProvider.COMET,
+            SourceProvider.AIOSTREAMS,
+            SourceProvider.CASTELLANO,
+        )
     }
 }
