@@ -7,7 +7,7 @@
 > Versión propia de [Bambi](https://github.com/grodri99/bambi) (de grodri99, GPL-3.0), adaptada para Fire TV.
 > Antes se llamaba Massimo Fire. Se instala como `com.duttitv.tv` y se actualiza desde este repositorio. Novedades en [CHANGELOG.md](CHANGELOG.md).
 >
-> **Instalar en Fire TV con Downloader:** escribe esta dirección en Downloader:
+> **Instalar en Fire TV con Downloader:** escribe el código **`9655124`** en Downloader. Es lo mismo que la dirección
 > `https://github.com/jeancdldq-star/Dutti-TV/releases/latest/download/DuttiTV.apk`
 > (siempre baja la última versión). Después, la propia app avisa de las versiones nuevas.
 
@@ -264,7 +264,7 @@ y, sin escribir nada, **lo más visto hoy**.
    la última: `https://github.com/jeancdldq-star/Dutti-TV/releases/latest/download/DuttiTV.apk`
 2. Instálalo en la Shield, o en cualquier Android TV con Android 5.0 o superior:
    - con **adb**: `adb connect IP_DE_LA_TELE` y luego `adb install DuttiTV.apk`;
-   - o con una app tipo *Downloader* / *Send Files to TV*.
+   - o con *Downloader*: escribe el código `9655124` (o una app tipo *Send Files to TV*).
 3. Ábrelo: la **guía de configuración** te lleva paso a paso.
 
 ### Actualizaciones
